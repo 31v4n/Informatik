@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>1er-Komplement</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    /* =====================================================================
+       Design-System: Reine OKLCH-Palette, ZERO Borders, konzentrische Radien
+       ===================================================================== */
+    :root {
+      /* Ruhige, tiefe Slate-Indigo-Oberflächen ausschließlich in OKLCH */
+      --bg: oklch(0.165 0.020 262);
+      --surface-1: oklch(0.205 0.022 262);
+      --surface-2: oklch(0.245 0.024 262);
+      --surface-3: oklch(0.285 0.026 262);
+      --surface-inset: oklch(0.180 0.021 262);
+
+      /* Typografie */
+      --text-primary: oklch(0.955 0.006 262);
+      --text-secondary: oklch(0.750 0.014 262);
+      --text-muted: oklch(0.585 0.016 262);
+
+      /* Akzentfarben in OKLCH: Smaragd/Jade (+), warmes Korall/Rose (−), ruhiges Indigo/Teal */
+      --pos: oklch(0.78 0.145 158);
+      --pos-soft: oklch(0.78 0.145 158 / 0.13);
+      --pos-strong: oklch(0.78 0.145 158 / 0.22);
+
+      --neg: oklch(0.72 0.155 22);
+      --neg-soft: oklch(0.72 0.155 22 / 0.13);
+      --neg-strong: oklch(0.72 0.155 22 / 0.22);
+
+      --accent: oklch(0.76 0.105 225);
+      --accent-soft: oklch(0.76 0.105 225 / 0.16);
+      --accent-node: oklch(0.29 0.055 232);
+
+      /* Konzentrische Radien: inner = outer - pad */
+      --card-outer-radius: 36px;
+      --card-pad: 22px;
+      --card-inner-radius: calc(var(--card-outer-radius) - var(--card-pad));
+
+      --control-outer-radius: 22px;
+      --control-pad: 6px;
+      --control-inner-radius: calc(var(--control-outer-radius) - var(--control-pad));
+
+      --tile-outer-radius: 20px;
+      --tile-pad: 16px;
+
+      /* Sehr weiche, rahmenlose Umgebungsschatten */
+      --shadow-surface: 0 24px 60px oklch(0.08 0.02 262 / 0.38),
+                        0 4px 14px oklch(0.08 0.02 262 / 0.22);
+      --shadow-soft: 0 10px 26px oklch(0.08 0.02 262 / 0.26);
+      --shadow-thumb: 0 4px 12px oklch(0.08 0.02 262 / 0.40);
+
+      /* Schriftart & Icon-Strichstärke abgestimmt auf das Textgewicht */
+      --font-sans: "Fira Sans", system-ui, -apple-system, sans-serif;
+      --stroke-light: 1.35;
+      --stroke-regular: 1.65;
+      --stroke-medium: 1.95;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      border: none;
+    }
+
+    html,
+    body {
+      min-height: 100%;
+      background:
+        radial-gradient(circle at 18% 12%, oklch(0.22 0.038 242 / 0.55), transparent 48%),
+        radial-gradient(circle at 82% 88%, oklch(0.21 0.032 280 / 0.42), transparent 46%),
+        var(--bg);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-weight: 400;
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.55;
+    }
+
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(28px, 6vw, 72px) clamp(20px, 5vw, 48px);
+    }
+
+    /* Haupt-Container mit großzügigem vertikalem Rhythmus */
+    .app {
+      width: 100%;
+      max-width: 980px;
+      display: flex;
+      flex-direction: column;
+      gap: 40px;
+    }
+
+    /* Minimaler Header: nur der Titel, keine Unterzeile */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 0 6px;
+    }
+
+    .title {
+      font-size: clamp(1.6rem, 2.8vw, 2.15rem);
+      font-weight: 500;
+      letter-spacing: -0.025em;
+      color: var(--text-primary);
+      line-height: 1.15;
+    }
+
+    .reset-btn {
+      background: var(--surface-1);
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 0.875rem;
+      font-weight: 500;
+      padding: 10px 18px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      box-shadow: var(--shadow-soft);
+      transition: background 200ms ease, color 200ms ease, transform 180ms ease;
+    }
+
+    .reset-btn:hover {
+      background: var(--surface-2);
+      color: var(--text-primary);
+      transform: translateY(-1px);
+    }
+
+    .reset-btn:active {
+      transform: translateY(0);
+    }
+
+    .reset-btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    .reset-btn svg {
+      width: 15px;
+      height: 15px;
+      stroke-width: var(--stroke-medium);
+    }
+
+    /* Zwei-Spalten-Workspace */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.82fr);
+      gap: 32px;
+      align-items: stretch;
+    }
+
+    /* Rahmenlose Karten mit konzentrischen Radien */
+    .card {
+      background: var(--surface-1);
+      border-radius: var(--card-outer-radius);
+      padding: var(--card-pad);
+      box-shadow: var(--shadow-surface);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    /* Bühne für den Zahlenkreis: exakt inner = outer - pad */
+    .circle-stage {
+      background: var(--surface-inset);
+      border-radius: var(--card-inner-radius);
+      aspect-ratio: 1 / 1;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      user-select: none;
+    }
+
+    #ring-svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    /* Interaktive Knoten (komplett ohne harte Rahmen) */
+    .node-group {
+      cursor: pointer;
+      outline: none;
+    }
+
+    .node-circle {
+      fill: var(--surface-2);
+      transition: fill 220ms ease, transform 220ms ease, filter 220ms ease;
+    }
+
+    .node-group:hover .node-circle,
+    .node-group:focus-visible .node-circle {
+      fill: var(--surface-3);
+      transform: scale(1.06);
+    }
+
+    .node-group.is-zero .node-circle {
+      fill: var(--accent-node);
+    }
+
+    .node-group.is-active .node-circle {
+      fill: var(--accent);
+      transform: scale(1.08);
+      filter: drop-shadow(0 8px 18px oklch(0.76 0.105 225 / 0.34));
+    }
+
+    .node-label {
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.04em;
+      fill: var(--text-primary);
+      text-anchor: middle;
+      dominant-baseline: central;
+      pointer-events: none;
+      transition: fill 200ms ease;
+    }
+
+    .node-group.is-active .node-label {
+      fill: oklch(0.16 0.025 255);
+      font-weight: 600;
+    }
+
+    /* Dynamische, sanfte Weg-Pfeile */
+    .path-arc {
+      fill: none;
+      stroke-width: 2.6;
+      stroke-linecap: round;
+      transition: opacity 240ms ease;
+    }
+
+    .path-arc.pos {
+      stroke: var(--pos);
+    }
+
+    .path-arc.neg {
+      stroke: var(--neg);
+    }
+
+    .arc-badge-bg {
+      fill: var(--surface-1);
+      filter: drop-shadow(0 4px 10px oklch(0.08 0.02 262 / 0.45));
+    }
+
+    .arc-badge-text {
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      text-anchor: middle;
+      dominant-baseline: central;
+      pointer-events: none;
+    }
+
+    /* Rechte Spalte: Zahlenwerte & Steuerung */
+    .info-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      justify-content: space-between;
+    }
+
+    .readout-box {
+      background: var(--surface-inset);
+      border-radius: var(--card-inner-radius);
+      padding: 26px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 26px;
+      flex: 1;
+      justify-content: center;
+    }
+
+    .readout-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .binary-display {
+      font-size: clamp(2.5rem, 4.4vw, 3.25rem);
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.06em;
+      line-height: 1.05;
+      color: var(--text-primary);
+    }
+
+    .pos-pill {
+      font-size: 0.825rem;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-secondary);
+      background: var(--surface-2);
+      padding: 7px 14px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .values-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .value-tile {
+      border-radius: var(--tile-outer-radius);
+      padding: var(--tile-pad) 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      background: var(--surface-2);
+      transition: background 200ms ease;
+    }
+
+    .value-tile.is-pos,
+    .value-tile.is-neg {
+      background: var(--surface-2);
+    }
+
+    .value-label {
+      font-size: 0.82rem;
+      font-weight: 400;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .value-label svg {
+      width: 14px;
+      height: 14px;
+      stroke-width: var(--stroke-regular);
+    }
+
+    .value-number {
+      font-size: 1.65rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.15;
+    }
+
+    .value-tile.is-pos .value-number {
+      color: var(--pos);
+    }
+
+    .value-tile.is-neg .value-number {
+      color: var(--neg);
+    }
+
+    /* Rahmenloser Stepper mit exakt konzentrischen Radien */
+    .stepper {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface-inset);
+      border-radius: var(--control-outer-radius);
+      padding: var(--control-pad);
+    }
+
+    .icon-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: var(--control-inner-radius);
+      background: var(--surface-2);
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 180ms ease, transform 160ms ease;
+      flex-shrink: 0;
+    }
+
+    .icon-btn:hover {
+      background: var(--surface-3);
+      transform: scale(1.03);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.97);
+    }
+
+    .icon-btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .icon-btn svg {
+      width: 19px;
+      height: 19px;
+      stroke-width: var(--stroke-medium);
+    }
+
+    .slider-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      padding: 0 6px;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      background: var(--text-primary);
+      box-shadow: var(--shadow-thumb);
+      cursor: pointer;
+      transition: transform 160ms ease, background 160ms ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      background: var(--accent);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      background: var(--text-primary);
+      box-shadow: var(--shadow-thumb);
+      cursor: pointer;
+      border: none;
+    }
+
+    /* Bit-Spiegelung: sanft eingebettete Fläche */
+    .mirror-card {
+      background: var(--surface-inset);
+      border-radius: var(--card-inner-radius);
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-title {
+      font-size: 0.94rem;
+      font-weight: 500;
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .toggle-title svg {
+      width: 17px;
+      height: 17px;
+      stroke: var(--text-secondary);
+      stroke-width: var(--stroke-medium);
+    }
+
+    .switch {
+      position: relative;
+      width: 44px;
+      height: 26px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      transition: background 200ms ease;
+      flex-shrink: 0;
+    }
+
+    .switch::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      background: var(--text-secondary);
+      box-shadow: var(--shadow-thumb);
+      transition: transform 200ms ease, background 200ms ease;
+    }
+
+    .toggle-input {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .toggle-input:checked + .switch {
+      background: var(--accent-soft);
+    }
+
+    .toggle-input:checked + .switch::after {
+      transform: translateX(18px);
+      background: var(--accent);
+    }
+
+    .toggle-input:focus-visible + .switch {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .mirror-detail {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--surface-1);
+      font-size: 0.9rem;
+      font-weight: 400;
+      color: var(--text-secondary);
+    }
+
+    .mirror-detail.is-visible {
+      display: flex;
+    }
+
+    .bit-pair {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .bit-chip {
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.05em;
+      padding: 5px 11px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      color: var(--text-primary);
+    }
+
+    .arrow-inline {
+      width: 15px;
+      height: 15px;
+      stroke: var(--text-muted);
+      stroke-width: var(--stroke-regular);
+    }
+
+    /* Separater, ruhiger Erklärungsbereich mit viel Freiraum */
+    .note-section {
+      background: var(--surface-1);
+      border-radius: var(--card-outer-radius);
+      padding: clamp(28px, 4vw, 40px) clamp(26px, 4.5vw, 44px);
+      box-shadow: var(--shadow-surface);
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: clamp(24px, 4vw, 48px);
+    }
+
+    .note-block {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .note-heading {
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .note-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .note-dot.accent {
+      background: var(--accent);
+    }
+
+    .note-dot.dual {
+      background: linear-gradient(135deg, var(--pos) 0%, var(--pos) 50%, var(--neg) 50%, var(--neg) 100%);
+    }
+
+    .note-text {
+      font-size: 0.94rem;
+      font-weight: 300;
+      color: var(--text-secondary);
+      line-height: 1.65;
+      max-width: 44ch;
+    }
+
+    /* Responsive */
+    @media (max-width: 820px) {
+      .workspace {
+        grid-template-columns: 1fr;
+        gap: 24px;
+      }
+
+      .note-section {
+        grid-template-columns: 1fr;
+        gap: 24px;
+      }
+
+      .card {
+        --card-outer-radius: 30px;
+        --card-pad: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <!-- Minimaler Header -->
+    <header class="header">
+      <h1 class="title">1er-Komplement</h1>
+      <button type="button" class="reset-btn" id="reset-btn" aria-label="Auf 101 zurücksetzen">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+          <path d="M3 3v5h5" />
+        </svg>
+        <span>101</span>
+      </button>
+    </header>
+
+    <!-- Hauptbereich -->
+    <section class="workspace">
+      <!-- Linke Karte: Interaktiver 3-Bit-Zahlenkreis -->
+      <div class="card">
+        <div class="circle-stage">
+          <svg id="ring-svg" viewBox="-215 -215 430 430" role="img" aria-label="Interaktiver 3-Bit-Zahlenkreis">
+            <defs>
+              <marker id="arrow-pos" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                <path d="M 1.5 1.5 L 8.5 5 L 1.5 8.5" fill="none" stroke="oklch(0.78 0.145 158)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+              </marker>
+              <marker id="arrow-neg" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                <path d="M 1.5 1.5 L 8.5 5 L 1.5 8.5" fill="none" stroke="oklch(0.72 0.155 22)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+              </marker>
+            </defs>
+
+            <!-- Dezente Spur für den Kreis -->
+            <circle cx="0" cy="0" r="108" fill="none" stroke="oklch(0.95 0.01 262 / 0.06)" stroke-width="1.5" stroke-dasharray="2 7" />
+
+            <!-- Dynamische Pfeil-Ebene -->
+            <g id="arcs-layer"></g>
+
+            <!-- Knoten-Ebene -->
+            <g id="nodes-layer"></g>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Rechte Karte: Ausgewählter Wert & ruhige Steuerung -->
+      <div class="card info-panel">
+        <div class="readout-box">
+          <div class="readout-header">
+            <div class="binary-display" id="binary-display">101</div>
+            <div class="pos-pill" id="pos-pill">Position 5</div>
+          </div>
+
+          <div class="values-row">
+            <div class="value-tile is-pos">
+              <span class="value-label">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+                  <path d="M21 3v6h-6" />
+                </svg>
+                Uhrzeigersinn
+              </span>
+              <span class="value-number" id="val-pos">+5</span>
+            </div>
+
+            <div class="value-tile is-neg">
+              <span class="value-label">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 12a9 9 0 1 0 2.64-6.36" />
+                  <path d="M3 3v6h6" />
+                </svg>
+                Gegenrichtung
+              </span>
+              <span class="value-number" id="val-neg">−2</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="stepper" aria-label="Position im Zahlenkreis wählen">
+          <button type="button" class="icon-btn" id="btn-prev" aria-label="Einen Schritt zurück">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12h14" />
+            </svg>
+          </button>
+
+          <div class="slider-wrap">
+            <input type="range" id="pos-slider" min="0" max="6" step="1" value="5" aria-label="Position" />
+          </div>
+
+          <button type="button" class="icon-btn" id="btn-next" aria-label="Einen Schritt vor">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 5v14" />
+              <path d="M5 12h14" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="mirror-card">
+          <label class="toggle-row" for="mirror-toggle">
+            <span class="toggle-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M8 3 4 7l4 4" />
+                <path d="M4 7h16" />
+                <path d="m16 21 4-4-4-4" />
+                <path d="M20 17H4" />
+              </svg>
+              Bit-Spiegelung
+            </span>
+            <input type="checkbox" class="toggle-input" id="mirror-toggle" />
+            <span class="switch" aria-hidden="true"></span>
+          </label>
+
+          <div class="mirror-detail" id="mirror-detail">
+            <span class="bit-pair">
+              <span class="bit-chip" id="mirror-source">010</span>
+              <svg class="arrow-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 12h14" />
+                <path d="m13 6 6 6-6 6" />
+              </svg>
+              <span class="bit-chip" id="mirror-target">101</span>
+            </span>
+            <span id="mirror-caption">invertiert</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Separater, luftiger Bereich für die kurze Erklärung -->
+    <section class="note-section" aria-label="Erklärung">
+      <div class="note-block">
+        <h2 class="note-heading">
+          <span class="note-dot accent" aria-hidden="true"></span>
+          Sieben statt acht Plätze
+        </h2>
+        <p class="note-text">
+          Im 3-Bit-Zahlenkreis fallen die positive Null (000) und die negative Null (111) auf denselben Punkt oben zusammen. Dadurch entsteht ein geschlossener Ring aus sieben eindeutigen Positionen.
+        </p>
+      </div>
+
+      <div class="note-block">
+        <h2 class="note-heading">
+          <span class="note-dot dual" aria-hidden="true"></span>
+          Zwei Wege zum selben Ziel
+        </h2>
+        <p class="note-text">
+          Vom Nullpunkt aus führen immer zwei Richtungen zu jedem Bitmuster. So landet man sowohl mit fünf Schritten im Uhrzeigersinn (+5) als auch mit zwei Schritten zurück (−2) bei 101.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const SVG_NS = "http://www.w3.org/2000/svg";
+      const NODE_RADIUS = 108;
+      const ARC_RADIUS_POS = 158;
+      const ARC_RADIUS_NEG = 182;
+      const DEFAULT_INDEX = 5; // 101 (+5 / -2)
+
+      const positions = [
+        { index: 0, binary: "000 / 111", pos: 0, neg: 0, mirrorFrom: "000", mirrorTo: "111" },
+        { index: 1, binary: "001", pos: 1, neg: -6, mirrorFrom: "110", mirrorTo: "001" },
+        { index: 2, binary: "010", pos: 2, neg: -5, mirrorFrom: "101", mirrorTo: "010" },
+        { index: 3, binary: "011", pos: 3, neg: -4, mirrorFrom: "100", mirrorTo: "011" },
+        { index: 4, binary: "100", pos: 4, neg: -3, mirrorFrom: "011", mirrorTo: "100" },
+        { index: 5, binary: "101", pos: 5, neg: -2, mirrorFrom: "010", mirrorTo: "101" },
+        { index: 6, binary: "110", pos: 6, neg: -1, mirrorFrom: "001", mirrorTo: "110" }
+      ];
+
+      let currentIndex = DEFAULT_INDEX;
+
+      const nodesLayer = document.getElementById("nodes-layer");
+      const arcsLayer = document.getElementById("arcs-layer");
+      const binaryDisplay = document.getElementById("binary-display");
+      const posPill = document.getElementById("pos-pill");
+      const valPos = document.getElementById("val-pos");
+      const valNeg = document.getElementById("val-neg");
+      const slider = document.getElementById("pos-slider");
+      const btnPrev = document.getElementById("btn-prev");
+      const btnNext = document.getElementById("btn-next");
+      const resetBtn = document.getElementById("reset-btn");
+      const mirrorToggle = document.getElementById("mirror-toggle");
+      const mirrorDetail = document.getElementById("mirror-detail");
+      const mirrorSource = document.getElementById("mirror-source");
+      const mirrorTarget = document.getElementById("mirror-target");
+      const mirrorCaption = document.getElementById("mirror-caption");
+
+      function createSvgEl(tag, attrs = {}) {
+        const el = document.createElementNS(SVG_NS, tag);
+        Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v));
+        return el;
+      }
+
+      // Position 0 liegt oben (-90°), weitere Positionen im Uhrzeigersinn
+      function angleForIndex(idx) {
+        return (-Math.PI / 2) + (idx * (2 * Math.PI)) / 7;
+      }
+
+      function polar(radius, angleRad) {
+        return {
+          x: radius * Math.cos(angleRad),
+          y: radius * Math.sin(angleRad)
+        };
+      }
+
+      function describeArc(radius, startAngle, endAngle, sweepFlag) {
+        const start = polar(radius, startAngle);
+        const end = polar(radius, endAngle);
+        let delta = endAngle - startAngle;
+        if (sweepFlag === 1) {
+          while (delta < 0) delta += 2 * Math.PI;
+        } else {
+          while (delta > 0) delta -= 2 * Math.PI;
+        }
+        const largeArc = Math.abs(delta) > Math.PI ? 1 : 0;
+        return `M ${start.x.toFixed(2)} ${start.y.toFixed(2)} A ${radius} ${radius} 0 ${largeArc} ${sweepFlag} ${end.x.toFixed(2)} ${end.y.toFixed(2)}`;
+      }
+
+      function buildNodes() {
+        nodesLayer.innerHTML = "";
+        positions.forEach((item) => {
+          const angle = angleForIndex(item.index);
+          const { x, y } = polar(NODE_RADIUS, angle);
+
+          const group = createSvgEl("g", {
+            class: `node-group${item.index === 0 ? " is-zero" : ""}`,
+            transform: `translate(${x.toFixed(2)}, ${y.toFixed(2)})`,
+            tabindex: "0",
+            role: "button",
+            "aria-label": `Position ${item.index}: ${item.binary}`,
+            "data-index": item.index
+          });
+
+          const circle = createSvgEl("circle", {
+            class: "node-circle",
+            r: item.index === 0 ? 32 : 28
+          });
+          group.appendChild(circle);
+
+          if (item.index === 0) {
+            const t1 = createSvgEl("text", { class: "node-label", y: -7.5 });
+            t1.textContent = "000";
+            const t2 = createSvgEl("text", { class: "node-label", y: 8 });
+            t2.textContent = "111";
+            group.appendChild(t1);
+            group.appendChild(t2);
+          } else {
+            const t = createSvgEl("text", { class: "node-label" });
+            t.textContent = item.binary;
+            group.appendChild(t);
+          }
+
+          group.addEventListener("click", () => setPosition(item.index));
+          group.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              setPosition(item.index);
+            }
+          });
+
+          nodesLayer.appendChild(group);
+        });
+      }
+
+      function renderArcs(index) {
+        arcsLayer.innerHTML = "";
+        if (index === 0) return;
+
+        const startAngle = angleForIndex(0);
+        const targetAngle = angleForIndex(index);
+        const padAngle = 0.14;
+
+        // Smaragdgrüner Bogen im Uhrzeigersinn (+x)
+        const posStart = startAngle + padAngle;
+        const posEnd = targetAngle - 0.05;
+        arcsLayer.appendChild(
+          createSvgEl("path", {
+            class: "path-arc pos",
+            d: describeArc(ARC_RADIUS_POS, posStart, posEnd, 1),
+            "marker-end": "url(#arrow-pos)"
+          })
+        );
+
+        const posMidAngle = posStart + ((index * (2 * Math.PI)) / 7) / 2 - padAngle / 2;
+        const posBadgePos = polar(ARC_RADIUS_POS, posMidAngle);
+        arcsLayer.appendChild(
+          createSvgEl("rect", {
+            class: "arc-badge-bg",
+            x: posBadgePos.x - 20,
+            y: posBadgePos.y - 12,
+            width: 40,
+            height: 24,
+            rx: 12
+          })
+        );
+        const posBadgeText = createSvgEl("text", {
+          class: "arc-badge-text",
+          x: posBadgePos.x,
+          y: posBadgePos.y,
+          fill: "oklch(0.78 0.145 158)"
+        });
+        posBadgeText.textContent = `+${index}`;
+        arcsLayer.appendChild(posBadgeText);
+
+        // Korallroter Bogen gegen den Uhrzeigersinn (-y)
+        const negSteps = 7 - index;
+        const negStart = startAngle - padAngle;
+        const negEnd = targetAngle + 0.05;
+        arcsLayer.appendChild(
+          createSvgEl("path", {
+            class: "path-arc neg",
+            d: describeArc(ARC_RADIUS_NEG, negStart, negEnd, 0),
+            "marker-end": "url(#arrow-neg)"
+          })
+        );
+
+        const negMidAngle = negStart - ((negSteps * (2 * Math.PI)) / 7) / 2 + padAngle / 2;
+        const negBadgePos = polar(ARC_RADIUS_NEG, negMidAngle);
+        arcsLayer.appendChild(
+          createSvgEl("rect", {
+            class: "arc-badge-bg",
+            x: negBadgePos.x - 20,
+            y: negBadgePos.y - 12,
+            width: 40,
+            height: 24,
+            rx: 12
+          })
+        );
+        const negBadgeText = createSvgEl("text", {
+          class: "arc-badge-text",
+          x: negBadgePos.x,
+          y: negBadgePos.y,
+          fill: "oklch(0.72 0.155 22)"
+        });
+        negBadgeText.textContent = `−${negSteps}`;
+        arcsLayer.appendChild(negBadgeText);
+      }
+
+      function setPosition(idx) {
+        currentIndex = ((idx % 7) + 7) % 7;
+        const item = positions[currentIndex];
+
+        nodesLayer.querySelectorAll(".node-group").forEach((el) => {
+          const isMatch = Number(el.getAttribute("data-index")) === currentIndex;
+          el.classList.toggle("is-active", isMatch);
+        });
+
+        renderArcs(currentIndex);
+        binaryDisplay.textContent = item.binary;
+        posPill.textContent = `Position ${item.index}`;
+        valPos.textContent = item.pos === 0 ? "0" : `+${item.pos}`;
+        valNeg.textContent = item.neg === 0 ? "−0" : `−${Math.abs(item.neg)}`;
+        slider.value = String(currentIndex);
+
+        mirrorSource.textContent = item.mirrorFrom;
+        mirrorTarget.textContent = item.mirrorTo;
+        mirrorCaption.textContent = item.index === 0 ? "±0 identisch" : "invertiert";
+      }
+
+      slider.addEventListener("input", (e) => setPosition(Number(e.target.value)));
+      btnPrev.addEventListener("click", () => setPosition(currentIndex - 1));
+      btnNext.addEventListener("click", () => setPosition(currentIndex + 1));
+      resetBtn.addEventListener("click", () => setPosition(DEFAULT_INDEX));
+
+      mirrorToggle.addEventListener("change", (e) => {
+        mirrorDetail.classList.toggle("is-visible", e.target.checked);
+      });
+
+      buildNodes();
+      setPosition(DEFAULT_INDEX);
+    })();
+  </script>
+</body>
+</html>
